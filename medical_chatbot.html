@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediChat — AI Health Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060d18;
+    --surface: #0d1625;
+    --surface2: #111e30;
+    --border: #1c2e42;
+    --accent: #00d4aa;
+    --accent2: #0ea5e9;
+    --accent3: #818cf8;
+    --text: #e2eaf6;
+    --text-muted: #6b809a;
+    --user-bg: #0a1e38;
+    --bot-bg: #0a1e2a;
+    --warn: #f87171;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    height: 100vh;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 50% 40% at 5% 15%, rgba(14,165,233,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 95% 85%, rgba(0,212,170,0.05) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    position: relative; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; height: 58px;
+    background: rgba(13,22,37,0.96);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+
+  .brand-icon {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, rgba(0,212,170,0.2), rgba(14,165,233,0.2));
+    border: 1px solid rgba(0,212,170,0.3);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  .brand-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px; font-weight: 600;
+    background: linear-gradient(135deg, var(--text), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .topbar-center {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text-muted);
+  }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    background: var(--accent); border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+    animation: blink 2.5s infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+  .user-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 5px 14px 5px 7px;
+  }
+
+  .user-av {
+    width: 26px; height: 26px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: #030d16;
+  }
+
+  .user-nm { font-size: 13px; font-weight: 500; }
+
+  .btn-topbar {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .btn-topbar:hover { border-color: var(--warn); color: var(--warn); }
+  .btn-clear:hover { border-color: var(--accent3) !important; color: var(--accent3) !important; }
+
+  .disclaimer-bar {
+    position: relative; z-index: 10;
+    background: rgba(248,113,113,0.07);
+    border-bottom: 1px solid rgba(248,113,113,0.18);
+    padding: 6px 24px;
+    font-size: 11.5px; color: #ff9999;
+    display: flex; align-items: center; gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* BODY */
+  .body-layout {
+    position: relative; z-index: 1;
+    flex: 1; display: flex; overflow: hidden;
+  }
+
+  /* LEFT SIDEBAR */
+  .sidebar-left {
+    width: 228px;
+    background: rgba(13,22,37,0.7);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden; flex-shrink: 0;
+  }
+
+  .sb-section {
+    padding: 14px 14px 6px;
+    font-size: 10px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .qs-btn {
+    display: flex; align-items: center; gap: 10px;
+    background: none; border: none;
+    border-radius: 9px; margin: 0 8px 2px;
+    padding: 9px 10px;
+    color: var(--text-muted);
+    font-family: 'Outfit', sans-serif; font-size: 13px;
+    cursor: pointer; text-align: left;
+    width: calc(100% - 16px);
+    transition: all 0.18s;
+  }
+
+  .qs-btn:hover { background: rgba(0,212,170,0.07); color: var(--text); transform: translateX(3px); }
+  .qs-btn .qi { font-size: 15px; }
+
+  .sb-div { border: none; border-top: 1px solid var(--border); margin: 8px 14px; }
+
+  .profile-card {
+    margin: 6px 8px 10px;
+    background: linear-gradient(135deg, rgba(14,165,233,0.07), rgba(0,212,170,0.05));
+    border: 1px solid rgba(0,212,170,0.18);
+    border-radius: 12px; padding: 14px;
+    margin-top: auto;
+  }
+
+  .pc-name { font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
+  .pc-email { font-size: 12px; color: var(--text-muted); margin-bottom: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pc-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(0,212,170,0.12);
+    border: 1px solid rgba(0,212,170,0.25);
+    border-radius: 20px; padding: 3px 10px;
+    font-size: 11px; color: var(--accent);
+  }
+
+  /* CHAT */
+  .chat-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+  #messages {
+    flex: 1; overflow-y: auto;
+    padding: 28px 36px;
+    display: flex; flex-direction: column; gap: 22px;
+  }
+
+  #messages::-webkit-scrollbar { width: 4px; }
+  #messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .welcome { text-align: center; padding: 46px 20px 28px; animation: fadeUp 0.6s ease; }
+  .welcome .wi { font-size: 54px; display: block; margin-bottom: 14px; filter: drop-shadow(0 0 22px rgba(0,212,170,0.18)); }
+  .welcome h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 33px; font-weight: 400; margin-bottom: 10px;
+    background: linear-gradient(135deg, var(--text), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .welcome p { color: var(--text-muted); font-size: 15px; max-width: 440px; margin: 0 auto 20px; line-height: 1.7; }
+  .tag-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .tag {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 7px 16px;
+    font-size: 13px; color: var(--text-muted); cursor: pointer; transition: all 0.2s;
+  }
+  .tag:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,212,170,0.06); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+  .msg { display: flex; gap: 12px; animation: fadeUp 0.3s ease; max-width: 860px; }
+  .msg.user { flex-direction: row-reverse; align-self: flex-end; }
+  .msg.bot { align-self: flex-start; }
+
+  .av {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0; margin-top: 2px;
+    font-weight: 700;
+  }
+
+  .msg.user .av { background: linear-gradient(135deg,#0d2a52,#071830); border: 1px solid rgba(14,165,233,0.3); color: var(--accent2); }
+  .msg.bot .av { background: linear-gradient(135deg,#0a2c28,#051a17); border: 1px solid rgba(0,212,170,0.3); box-shadow: 0 0 12px rgba(0,212,170,0.12); font-size: 15px; }
+
+  .bubble { padding: 14px 18px; border-radius: 16px; font-size: 14.5px; line-height: 1.8; max-width: 700px; }
+  .msg.user .bubble { background: var(--user-bg); border: 1px solid rgba(14,165,233,0.18); border-top-right-radius: 4px; }
+  .msg.bot .bubble { background: var(--bot-bg); border: 1px solid rgba(0,212,170,0.14); border-top-left-radius: 4px; }
+
+  .bubble h3 { font-size: 13px; font-weight: 600; color: var(--accent); margin: 14px 0 5px; text-transform: uppercase; letter-spacing: 0.07em; }
+  .bubble h3:first-child { margin-top: 0; }
+  .bubble strong { color: var(--accent2); }
+  .bubble ul { padding-left: 18px; color: var(--text-muted); }
+  .bubble ul li { margin-bottom: 4px; }
+
+  .typing { display: flex; gap: 5px; align-items: center; padding: 14px 18px; background: var(--bot-bg); border: 1px solid rgba(0,212,170,0.14); border-radius: 16px; border-top-left-radius: 4px; width: fit-content; }
+  .typing span { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; animation: tdot 1.2s infinite; }
+  .typing span:nth-child(2){animation-delay:0.2s} .typing span:nth-child(3){animation-delay:0.4s}
+  @keyframes tdot{0%,60%,100%{opacity:0.2;transform:scale(1)}30%{opacity:1;transform:scale(1.2)}}
+
+  /* RIGHT SIDEBAR */
+  .sidebar-right {
+    width: 238px;
+    background: rgba(13,22,37,0.6);
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow-y: auto; flex-shrink: 0;
+    padding-bottom: 16px;
+  }
+
+  .sr-head {
+    padding: 14px 14px 8px;
+    font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--text-muted);
+    border-bottom: 1px solid var(--border); margin-bottom: 12px;
+  }
+
+  .info-block { margin: 0 10px 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .ib-title { font-size: 12.5px; font-weight: 600; color: var(--accent2); margin-bottom: 8px; }
+  .info-block p { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }
+  .info-block ul { list-style: none; padding: 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.9; }
+  .info-block ul li::before { content: '› '; color: var(--accent); }
+
+  .emer-block { margin: 0 10px 10px; background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.25); border-radius: 12px; padding: 14px; }
+  .emer-block .ib-title { color: #f87171; }
+  .emer-block p { font-size: 12.5px; color: #fca5a5; line-height: 1.6; }
+  .emer-block .phone { display: block; font-size: 18px; font-weight: 700; color: #f87171; margin-top: 8px; }
+
+  /* INPUT */
+  .input-zone {
+    padding: 12px 22px 16px;
+    background: rgba(13,22,37,0.96);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .input-row {
+    display: flex; gap: 10px; align-items: flex-end;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    transition: border-color 0.2s;
+  }
+
+  .input-row:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,212,170,0.08); }
+
+  #user-input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: 'Outfit', sans-serif; font-size: 14.5px;
+    resize: none; max-height: 120px; line-height: 1.6;
+  }
+
+  #user-input::placeholder { color: var(--text-muted); }
+
+  #send-btn {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none; border-radius: 10px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+    transition: all 0.2s; flex-shrink: 0;
+    box-shadow: 0 0 16px rgba(0,212,170,0.2);
+    color: #030d16;
+  }
+
+  #send-btn:hover { transform: scale(1.08); box-shadow: 0 0 24px rgba(0,212,170,0.35); }
+  #send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .input-hint { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 7px; }
+
+  @media (max-width: 900px) { .sidebar-right { display: none; } }
+  @media (max-width: 640px) { .sidebar-left { display: none; } #messages { padding: 16px; } .input-zone { padding: 10px 14px 14px; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🏥</div>
+    <div class="brand-name">MediChat</div>
+  </div>
+  <div class="topbar-center">
+    <div class="status-dot"></div>
+    AI Health Assistant · Online
+  </div>
+  <div class="topbar-right">
+    <button class="btn-topbar btn-clear" onclick="clearChat()">🗑 Clear</button>
+    <div class="user-pill">
+      <div class="user-av" id="user-av">?</div>
+      <span class="user-nm" id="user-nm">Guest</span>
+    </div>
+    <button class="btn-topbar" onclick="logout()">Sign Out</button>
+  </div>
+</header>
+
+<div class="disclaimer-bar">
+  ⚠️ <strong>Disclaimer:</strong>&nbsp; MediChat provides general health information only — not medical diagnosis. Always consult a licensed physician.
+</div>
+
+<div class="body-layout">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar-left">
+    <div class="sb-section">Quick Symptoms</div>
+    <button class="qs-btn" onclick="qs('I have a severe headache and high fever for 2 days')"><span class="qi">🤕</span> Headache & Fever</button>
+    <button class="qs-btn" onclick="qs('I have chest pain and shortness of breath')"><span class="qi">💔</span> Chest Pain</button>
+    <button class="qs-btn" onclick="qs('I have nausea, vomiting and stomach cramps')"><span class="qi">🤢</span> Nausea & Vomiting</button>
+    <button class="qs-btn" onclick="qs('I have a persistent dry cough and sore throat')"><span class="qi">😷</span> Cough & Cold</button>
+    <button class="qs-btn" onclick="qs('I feel extremely fatigued and dizzy')"><span class="qi">😴</span> Fatigue & Dizziness</button>
+    <button class="qs-btn" onclick="qs('I have a skin rash with severe itching')"><span class="qi">🩺</span> Skin Rash</button>
+    <button class="qs-btn" onclick="qs('I have lower back pain for several days')"><span class="qi">🦴</span> Back Pain</button>
+    <button class="qs-btn" onclick="qs('I have anxiety and cannot sleep at night')"><span class="qi">🧠</span> Anxiety & Sleep</button>
+    <button class="qs-btn" onclick="qs('I have symptoms of high blood pressure')"><span class="qi">❤️</span> Blood Pressure</button>
+    <button class="qs-btn" onclick="qs('I have frequent urination and excessive thirst')"><span class="qi">🩸</span> Diabetes Signs</button>
+
+    <hr class="sb-div">
+
+    <div class="profile-card">
+      <div class="pc-name" id="pc-name">Loading…</div>
+      <div class="pc-email" id="pc-email">—</div>
+      <span class="pc-badge">✅ Verified User</span>
+    </div>
+  </aside>
+
+  <!-- CHAT -->
+  <div class="chat-area">
+    <div id="messages">
+      <div class="welcome" id="welcome-screen">
+        <span class="wi">🩺</span>
+        <h1 id="welcome-h">Hello there 👋</h1>
+        <p>Describe your symptoms clearly — include duration, severity, and anything that makes them better or worse.</p>
+        <div class="tag-row">
+          <span class="tag" onclick="qs('I have a headache')">Headache</span>
+          <span class="tag" onclick="qs('I have a fever')">Fever</span>
+          <span class="tag" onclick="qs('I have a cough')">Cough</span>
+          <span class="tag" onclick="qs('I feel nauseous')">Nausea</span>
+          <span class="tag" onclick="qs('I have back pain')">Back Pain</span>
+          <span class="tag" onclick="qs('I have a sore throat')">Sore Throat</span>
+          <span class="tag" onclick="qs('I feel very tired')">Fatigue</span>
+          <span class="tag" onclick="qs('I have stomach pain')">Stomach Pain</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-zone">
+      <div class="input-row">
+        <textarea id="user-input" rows="1" placeholder="Describe your symptoms in detail… e.g. I've had a fever of 102°F for 2 days with body aches and chills"></textarea>
+        <button id="send-btn" onclick="send()">➤</button>
+      </div>
+      <div class="input-hint">Enter to send &nbsp;·&nbsp; Shift+Enter for new line</div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside class="sidebar-right">
+    <div class="sr-head">Health Resources</div>
+
+    <div class="emer-block">
+      <div class="ib-title">🚨 Emergency?</div>
+      <p>Chest pain, difficulty breathing, stroke signs — call immediately.</p>
+      <span class="phone">📞 911 / 108</span>
+    </div>
+
+    <div class="info-block">
+      <div class="ib-title">🔍 Describe Better</div>
+      <ul>
+        <li>When did it start?</li>
+        <li>Severity (scale 1–10)</li>
+        <li>Any triggers?</li>
+        <li>Other symptoms?</li>
+        <li>Medications taken?</li>
+      </ul>
+    </div>
+
+    <div class="info-block">
+      <div class="ib-title">💡 MediChat Can Help With</div>
+      <p>Symptom analysis, possible conditions, home remedies, OTC medication guidance, and advice on when to see a doctor.</p>
+    </div>
+
+    <div class="info-block">
+      <div class="ib-title">⚕️ Common Conditions</div>
+      <ul>
+        <li>Common Cold & Flu</li>
+        <li>Migraine</li>
+        <li>Gastritis / GERD</li>
+        <li>Hypertension</li>
+        <li>Anxiety / Stress</li>
+        <li>Skin Allergies</li>
+        <li>Back Strain</li>
+        <li>Diabetes</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are MediChat, an advanced empathetic AI medical assistant. When a user describes symptoms, respond using this exact structure:
+
+## 🔍 Symptom Analysis
+Briefly summarize the user's described symptoms.
+
+## 🧬 Possible Conditions
+List 2–4 likely conditions. Format: **Condition Name** — brief explanation of why it matches.
+
+## ⚠️ Severity Level
+State: **Mild**, **Moderate**, or **Severe/Urgent** and explain your reasoning.
+
+## 💊 Recommended Treatment
+- Home remedies and self-care steps
+- OTC medications with general dosage guidance
+- What to avoid
+
+## 🥗 Diet & Lifestyle
+Specific dietary advice, hydration guidance, and rest recommendations.
+
+## 👨‍⚕️ When to Seek Medical Help
+Red flags requiring a doctor visit or ER. For life-threatening symptoms, begin with: ⚠️ SEEK EMERGENCY CARE IMMEDIATELY.
+
+## ❓ Follow-up Questions
+Ask 1–2 targeted questions to refine your assessment.
+
+---
+RULES: Never definitively diagnose — use "may suggest", "could indicate", "commonly associated with". For chest pain, breathing issues, or stroke symptoms, recommend emergency care FIRST. Always end with: *⚕️ This is general health information. Please consult a qualified healthcare provider for proper diagnosis.*`;
+
+let history = [];
+let busy = false;
+
+const msgDiv = document.getElementById('messages');
+const input = document.getElementById('user-input');
+const sendBtn = document.getElementById('send-btn');
+
+window.addEventListener('DOMContentLoaded', () => {
+  const raw = localStorage.getItem('medichat_user');
+  if (!raw) { window.location.href = 'signin.html'; return; }
+  const user = JSON.parse(raw);
+  const init = (user.name || 'U').slice(0, 2).toUpperCase();
+  document.getElementById('user-av').textContent = init;
+  document.getElementById('user-nm').textContent = user.name || 'User';
+  document.getElementById('pc-name').textContent = user.name || 'User';
+  document.getElementById('pc-email').textContent = user.email || '';
+  document.getElementById('welcome-h').textContent = `Hello, ${user.name || 'there'} 👋`;
+});
+
+function logout() {
+  if (confirm('Sign out of MediChat?')) {
+    localStorage.removeItem('medichat_user');
+    window.location.href = 'signin.html';
+  }
+}
+
+function clearChat() {
+  history = [];
+  msgDiv.innerHTML = `<div class="welcome"><span class="wi">🩺</span><h1>Fresh start!</h1><p>Describe your symptoms and I'll provide a thorough health analysis.</p></div>`;
+}
+
+input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
+
+function qs(text) { input.value = text; send(); }
+
+function addMsg(role, content) {
+  document.getElementById('welcome-screen')?.remove();
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${role}`;
+  const av = document.createElement('div');
+  av.className = 'av';
+  if (role === 'user') {
+    const u = JSON.parse(localStorage.getItem('medichat_user') || '{}');
+    av.textContent = (u.name || 'U').slice(0, 2).toUpperCase();
+  } else { av.textContent = '🩺'; }
+  const bub = document.createElement('div');
+  bub.className = 'bubble';
+  bub.innerHTML = fmt(content);
+  wrap.appendChild(av); wrap.appendChild(bub);
+  msgDiv.appendChild(wrap);
+  msgDiv.scrollTop = msgDiv.scrollHeight;
+}
+
+function fmt(t) {
+  return t
+    .replace(/^## (.+)$/gm, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^\- (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+function addTyping() {
+  document.getElementById('welcome-screen')?.remove();
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot'; wrap.id = 'typing-wrap';
+  const av = document.createElement('div'); av.className = 'av'; av.textContent = '🩺';
+  const ind = document.createElement('div');
+  ind.className = 'typing';
+  ind.innerHTML = '<span></span><span></span><span></span>';
+  wrap.appendChild(av); wrap.appendChild(ind);
+  msgDiv.appendChild(wrap);
+  msgDiv.scrollTop = msgDiv.scrollHeight;
+}
+
+function removeTyping() { document.getElementById('typing-wrap')?.remove(); }
+
+async function send() {
+  const text = input.value.trim();
+  if (!text || busy) return;
+  busy = true; sendBtn.disabled = true;
+  input.value = ''; input.style.height = 'auto';
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+  addTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    removeTyping();
+    if (data.error) {
+      addMsg('bot', '⚠️ An error occurred. Please try again.');
+      history.pop();
+    } else {
+      const reply = data.content.map(b => b.text || '').join('');
+      history.push({ role: 'assistant', content: reply });
+      addMsg('bot', reply);
+    }
+  } catch (e) {
+    removeTyping();
+    addMsg('bot', '⚠️ Connection error. Please check your internet and try again.');
+    history.pop();
+  }
+  busy = false; sendBtn.disabled = false; input.focus();
+}
+</script>
+</body>
+</html>

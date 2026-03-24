@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediChat — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060d18;
+    --surface: #0d1625;
+    --surface2: #13202f;
+    --border: #1c2e42;
+    --accent: #00d4aa;
+    --accent2: #0ea5e9;
+    --accent3: #818cf8;
+    --text: #e2eaf6;
+    --text-muted: #6b809a;
+    --error: #f87171;
+    --glow-teal: rgba(0, 212, 170, 0.18);
+    --glow-blue: rgba(14, 165, 233, 0.14);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Animated orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    animation: drift 12s ease-in-out infinite alternate;
+  }
+  .orb1 { width: 500px; height: 500px; background: rgba(0,212,170,0.07); top: -200px; right: -100px; animation-delay: 0s; }
+  .orb2 { width: 400px; height: 400px; background: rgba(14,165,233,0.07); bottom: -150px; left: -100px; animation-delay: -6s; }
+  .orb3 { width: 300px; height: 300px; background: rgba(129,140,248,0.05); top: 40%; left: 30%; animation-delay: -3s; }
+
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(30px, 20px) scale(1.05); }
+  }
+
+  /* Left panel */
+  .left-panel {
+    width: 48%;
+    background: linear-gradient(145deg, #0d1e2f 0%, #071424 100%);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .left-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 20% 30%, rgba(0,212,170,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 70% at 80% 80%, rgba(14,165,233,0.07) 0%, transparent 60%);
+  }
+
+  .panel-content { position: relative; z-index: 1; }
+
+  .brand {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 60px;
+  }
+
+  .brand-icon {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, rgba(0,212,170,0.2), rgba(14,165,233,0.2));
+    border: 1px solid rgba(0,212,170,0.35);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 0 30px rgba(0,212,170,0.2), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+
+  .brand-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #e2eaf6, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .panel-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px;
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  .panel-heading em {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .panel-desc {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    max-width: 360px;
+    margin-bottom: 48px;
+  }
+
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .feature-list li {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 14.5px;
+    color: var(--text-muted);
+  }
+
+  .feature-list li .fi {
+    width: 32px; height: 32px;
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  /* Grid decoration */
+  .grid-deco {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 280px; height: 280px;
+    background-image:
+      linear-gradient(rgba(0,212,170,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,170,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at 100% 100%, black 20%, transparent 70%);
+  }
+
+  /* Right panel — form */
+  .right-panel {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .form-card {
+    width: 100%;
+    max-width: 420px;
+    animation: slideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .form-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .form-subtitle {
+    color: var(--text-muted);
+    font-size: 14.5px;
+    margin-bottom: 40px;
+  }
+
+  .form-subtitle a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .form-subtitle a:hover { text-decoration: underline; }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-wrap .icon {
+    position: absolute;
+    left: 14px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 16px;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  .field input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 44px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  .field input:focus {
+    border-color: var(--accent);
+    background: rgba(0,212,170,0.04);
+    box-shadow: 0 0 0 3px rgba(0,212,170,0.1);
+  }
+
+  .field input::placeholder { color: var(--text-muted); font-size: 14px; }
+
+  .toggle-pass {
+    position: absolute;
+    right: 14px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    color: var(--text-muted);
+    cursor: pointer; font-size: 16px;
+    padding: 4px;
+  }
+
+  .toggle-pass:hover { color: var(--text); }
+
+  .row-opts {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 28px;
+  }
+
+  .checkbox-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13.5px; color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .checkbox-label input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .forgot-link {
+    font-size: 13.5px;
+    color: var(--accent2);
+    text-decoration: none;
+  }
+
+  .forgot-link:hover { text-decoration: underline; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: 12px;
+    color: #030d16;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.03em;
+    box-shadow: 0 4px 24px rgba(0,212,170,0.25);
+    margin-bottom: 22px;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,212,170,0.35);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .divider {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 20px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-social {
+    width: 100%;
+    padding: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .btn-social:hover {
+    border-color: var(--accent2);
+    background: rgba(14,165,233,0.06);
+  }
+
+  .error-msg {
+    background: rgba(248,113,113,0.1);
+    border: 1px solid rgba(248,113,113,0.3);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    color: var(--error);
+    margin-bottom: 18px;
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .left-panel { display: none; }
+    .right-panel { padding: 30px 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- Left Panel -->
+<div class="left-panel">
+  <div class="panel-content">
+    <div class="brand">
+      <div class="brand-icon">🏥</div>
+      <div class="brand-name">MediChat</div>
+    </div>
+
+    <h1 class="panel-heading">Your health,<br><em>intelligently</em><br>guided.</h1>
+    <p class="panel-desc">AI-powered symptom analysis and personalized health guidance — available 24/7, right at your fingertips.</p>
+
+    <ul class="feature-list">
+      <li><span class="fi">🔍</span> Instant symptom analysis & diagnosis support</li>
+      <li><span class="fi">💊</span> Personalized remedy recommendations</li>
+      <li><span class="fi">🔒</span> Private, secure & confidential consultations</li>
+      <li><span class="fi">👨‍⚕️</span> Guidance on when to seek emergency care</li>
+    </ul>
+  </div>
+  <div class="grid-deco"></div>
+</div>
+
+<!-- Right Panel — Form -->
+<div class="right-panel">
+  <div class="form-card">
+    <h2 class="form-title">Welcome back</h2>
+    <p class="form-subtitle">Don't have an account? <a href="signup.html">Create one →</a></p>
+
+    <div class="error-msg" id="error-msg">⚠️ Invalid email or password. Please try again.</div>
+
+    <div class="field-group">
+      <div class="field">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <span class="icon">✉️</span>
+          <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="icon">🔑</span>
+          <input type="password" id="password" placeholder="Enter your password">
+          <button class="toggle-pass" onclick="togglePass('password', this)">👁</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row-opts">
+      <label class="checkbox-label">
+        <input type="checkbox"> Remember me
+      </label>
+      <a href="#" class="forgot-link">Forgot password?</a>
+    </div>
+
+    <button class="btn-primary" onclick="handleSignIn()">Sign In to MediChat</button>
+
+    <div class="divider">or continue with</div>
+
+    <button class="btn-social" onclick="socialLogin('Google')">
+      <span>🌐</span> Continue with Google
+    </button>
+    <button class="btn-social" onclick="socialLogin('Apple')">
+      <span>🍎</span> Continue with Apple
+    </button>
+  </div>
+</div>
+
+<script>
+  function togglePass(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      btn.textContent = '👁';
+    }
+  }
+
+  function handleSignIn() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const errorMsg = document.getElementById('error-msg');
+
+    if (!email || !password) {
+      errorMsg.textContent = '⚠️ Please fill in all fields.';
+      errorMsg.style.display = 'block';
+      return;
+    }
+
+    // Simulate auth — accept any non-empty credentials
+    errorMsg.style.display = 'none';
+    const btn = document.querySelector('.btn-primary');
+    btn.textContent = '✓ Signing in…';
+    btn.style.opacity = '0.8';
+
+    // Store user info for chatbot
+    const name = email.split('@')[0];
+    localStorage.setItem('medichat_user', JSON.stringify({ email, name }));
+
+    setTimeout(() => {
+      window.location.href = 'medical_chatbot.html';
+    }, 900);
+  }
+
+  function socialLogin(provider) {
+    const name = 'User';
+    localStorage.setItem('medichat_user', JSON.stringify({ email: `${provider.toLowerCase()}@user.com`, name }));
+    window.location.href = 'medical_chatbot.html';
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleSignIn();
+  });
+</script>
+</body>
+</html>
